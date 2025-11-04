@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 2
+  tags:
+  - Player_Sword
+  - Especial 1
+  - Obstaculo
+  - Abrir
+  - Delante
+  - "Detr\xE1s"
+  - Detras
+  - Mimic
+  - MimicAtaque
+  - DelanteColumna
+  - DetrasColumna
+  - Muro
+  - FalsoMuro
+  - Teleport
+  - MuroFrente
+  - MuroDerecha
+  - MuroIzquierda
+  - MuroTrasero
+  - Lanzallamas
+  - Sala2
+  - FakeLanzallamas
+  - Pinchos
+  - FakePinchos
+  - ZonaMimic1
+  - ZonaMimic2
+  - ZonaMimic3
+  - ZonaMimic4
+  - Sala1
+  - FalsoMuro2
+  - FalsoMuro3
+  - FalsoMuro4
+  - FalsoMuro5
+  - FalsoMuro6
+  - Pies
+  - AbrirC
+  - MuroPadre
+  - AreaPuerta
+  - Sala3
+  - AreaPuerta2
+  - AreaPuerta3
+  - Sala4
+  - Sala5
+  - AntorchaBase
+  - AreaLuzS
+  - AreaL1
+  - AreaL2
+  - AreaL3
+  - Shadow
+  - Ascua
+  - Shadow2
+  - Sala6
+  - Sala7
+  - Sala8
+  - Final
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: Suelo
+    uniqueID: 543344313
+    locked: 0
+  - name: Player
+    uniqueID: 275666527
+    locked: 0

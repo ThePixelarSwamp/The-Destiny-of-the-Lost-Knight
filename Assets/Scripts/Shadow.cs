@@ -19,17 +19,19 @@ public class Shadow : MonoBehaviour
     public AudioClip clipShadow;
     public bool shadowDestruida = false;
     public bool shadow2Destruida = false;
+    public Player playerScript2;
     void Start()
     {
         targetPosition2 = transform.position;
         player2 = GameObject.Find("Knight");
         shadowAudioSource = GameObject.Find("Shadow").GetComponent<AudioSource>();
         shadow2AudioSource = GameObject.Find("Shadow2").GetComponent<AudioSource>();
+        playerScript2 = GameObject.Find("Knight").GetComponent<Player>();
     }
 
     void Update()
     {
-        if (teSigue2 == true)
+        if (teSigue2 == true && playerScript2.playerDying == false)
         {
             float distance = Vector3.Distance(player2.transform.position, transform.position);
             direction2 = player2.transform.position - transform.position;

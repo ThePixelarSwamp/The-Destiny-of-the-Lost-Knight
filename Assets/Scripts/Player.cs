@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using JetBrains.Annotations;
 
 public class Player : MonoBehaviour
 {
@@ -32,8 +33,6 @@ public class Player : MonoBehaviour
     public BoxCollider2D colliderEspecialIzquierda;
     public BoxCollider2D colliderEspecialTrasero;
     public BoxCollider2D colliderEspecialFrente;
-    public CapsuleCollider2D capsuleArriba;
-    public CapsuleCollider2D capsuleAbajo;
     public CapsuleCollider2D capsuleBase;
     public Mimic mimicScript;
     public float esperaSpawn = 1.0f;
@@ -43,7 +42,6 @@ public class Player : MonoBehaviour
     public bool loSigue = false;
     public float potenciaGolpe = 5.0f;
     public bool golpeado = false;
-    public Vector2 velocidadPrimal;
     public float tiempoGolpeado = 3.0f;
     public float potenciaGolpe2 = 5.0f;
     public Image heartImage;
@@ -120,6 +118,13 @@ public class Player : MonoBehaviour
     public MenuManager menuManager;
     public bool inTimer = false;
     public float tiempo = 30.0f;
+    public bool playerDying = false;
+    public float deadTime = 1f;
+    public bool enEspecial2 = false;
+    public bool stunned = false;
+    public float stunnedTime = 1f;
+    public Transform areasDanoTransform;
+    public bool muriendo = false;
 
     void Start()
     {
@@ -133,8 +138,6 @@ public class Player : MonoBehaviour
         colliderIzquierda = GameObject.Find("AtaqueIzquierda").GetComponent<BoxCollider2D>();
         colliderArriba = GameObject.Find("AtaqueTrasero").GetComponent<BoxCollider2D>();
         colliderAbajo = GameObject.Find("AtaqueFrente").GetComponent<BoxCollider2D>();
-        capsuleArriba = GameObject.Find("AreaDanoSubida").GetComponent<CapsuleCollider2D>();
-        capsuleAbajo = GameObject.Find("AreaDanoBajada").GetComponent<CapsuleCollider2D>();
         capsuleBase = GameObject.Find("Knight").GetComponent<CapsuleCollider2D>();
         colliderEspecialDerecha = GameObject.Find("EspecialDerecha").GetComponent<BoxCollider2D>();
         colliderEspecialIzquierda = GameObject.Find("EspecialIzquierda").GetComponent<BoxCollider2D>();
@@ -144,8 +147,6 @@ public class Player : MonoBehaviour
         colliderIzquierda.enabled = false;
         colliderArriba.enabled = false;
         colliderAbajo.enabled = false;
-        capsuleArriba.enabled = false;
-        capsuleAbajo.enabled = false;
         capsuleBase.enabled = true;
         colliderEspecialDerecha.enabled = false;
         colliderEspecialIzquierda.enabled = false;
@@ -186,32 +187,33 @@ public class Player : MonoBehaviour
         muñecaV.enabled = false;
         ascuaI.enabled = false;
         ascuaPlayer.enabled = false;
-        transform.position = new Vector3(56.7f, -42.7f, -1f);
+        transform.position = new Vector3(56.77f, -41.68f, -1f);
         menuPausa.SetActive(false);
         menuOn = false;
+        areasDanoTransform = GameObject.Find("AreasAtaquesPlayer").GetComponent<Transform>();
 
         StartCoroutine(RegenStamina());
     }
 
     void Update()
     {
-        if (rodando == false && atacando == false && abriendo == false && golpeado == false)
+        if (rodando == false && atacando == false && abriendo == false && golpeado == false && playerDying == false && enEspecial2 == false && abriendoCofre == false)
         {
             DireccionPlayer();
             KnightMovement();
         }
 
-        if (Input.GetKeyDown(KeyCode.Space) && rodando == false && atacando == false && golpeado == false && staminaBar.value >=20 && inMovement == true && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.Space) && rodando == false && atacando == false && golpeado == false && staminaBar.value >=20 && inMovement == true && menuOn == false && playerDying == false && enEspecial2 == false && abriendo == false && abriendoCofre == false)
         {
             StartCoroutine(Rodar());
         }
 
-        if(Input.GetMouseButtonDown(0) && rodando == false && atacando == false && golpeado == false && staminaBar.value >= 25 && menuOn == false)
+        if(Input.GetMouseButtonDown(0) && rodando == false && atacando == false && golpeado == false && staminaBar.value >= 25 && menuOn == false && playerDying == false && enEspecial2 == false && abriendo == false && abriendoCofre == false)
         {
             StartCoroutine(Ataque());
         }
 
-        if (Input.GetMouseButtonDown(1) && rodando == false && atacando == false && golpeado == false && especial1Usado == false && staminaBar.value >= 50 && menuOn == false)
+        if (Input.GetMouseButtonDown(1) && rodando == false && atacando == false && golpeado == false && especial1Usado == false && staminaBar.value >= 50 && menuOn == false && playerDying == false && enEspecial2 == false && abriendo == false && abriendoCofre == false)
         {
             especial1Usado = true;
             especial1.sprite = especial1CuadroTachado;
@@ -219,7 +221,7 @@ public class Player : MonoBehaviour
             StartCoroutine(Especial1CoolDown());
         }
 
-        if (Input.GetKeyDown(KeyCode.F) && rodando == false && atacando == false && golpeado == false && especial2Usado == false && staminaBar.value >= 80 && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.F) && rodando == false && atacando == false && golpeado == false && especial2Usado == false && staminaBar.value >= 80 && menuOn == false && playerDying == false && enEspecial2 == false && abriendo == false && abriendoCofre == false)
         {
             especial2Usado = true;
             especial2.sprite = especial2CuadroTachado;
@@ -227,32 +229,32 @@ public class Player : MonoBehaviour
             StartCoroutine(Especial2CoolDown());
         }
 
-        if (Input.GetKeyDown(KeyCode.C) && dentroTrigger == true && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.C) && dentroTrigger == true && menuOn == false && playerDying == false && atacando == false)
         {
             Debug.Log("Funciona");
             abriendo = true;
             StartCoroutine(AbrirCofre());
         }
 
-        if (Input.GetKeyDown(KeyCode.C) && puedeCofre == true && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.C) && puedeCofre == true && menuOn == false && playerDying == false && atacando == false)
         {
             abriendoCofre = true;
             StartCoroutine(AbrirCofreReal());
         }
 
-        if (Input.GetKeyDown(KeyCode.C) && puedePuerta == true && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.C) && puedePuerta == true && menuOn == false && playerDying == false)
         {
             abriendoPuerta = true;
             StartCoroutine(AbrirPuerta());
         }
 
-        if (Input.GetKeyDown(KeyCode.C) && puedePuerta2 == true && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.C) && puedePuerta2 == true && menuOn == false && playerDying == false)
         {
             abriendoPuerta2 = true;
             StartCoroutine(AbrirPuerta2());
         }
 
-        if (Input.GetKeyDown(KeyCode.C) && puedePuerta3 == true && menuOn == false)
+        if (Input.GetKeyDown(KeyCode.C) && puedePuerta3 == true && menuOn == false && playerDying == false)
         {
             abriendoPuerta3 = true;
             StartCoroutine(AbrirPuerta3());
@@ -265,18 +267,18 @@ public class Player : MonoBehaviour
             DesactivarObjetosPorTag("MuroPadre");
         }
 
-        if (inMovement == true && !playerAudioSource.isPlaying && rodando == false && atacando == false)
+        if (inMovement == true && !playerAudioSource.isPlaying && rodando == false && atacando == false && playerDying == false)
         {
             playerAudioSource.clip = clipPasos;
             playerAudioSource.Play();
         }
 
-        if (rodando == false && atacando == false && abriendo == false && golpeado == false && menuManager.controlesUp == false)
+        if (rodando == false && atacando == false && abriendo == false && golpeado == false && menuManager.controlesUp == false && playerDying == false && enEspecial2 == false)
         {
             Abrir_CerrarMenu();
         }
 
-        
+        areasDanoTransform.position = playerTransform.position;
     }
 
     public void Abrir_CerrarMenu()
@@ -380,7 +382,19 @@ public class Player : MonoBehaviour
         playerAnimator.SetBool("IsRolling", true);
         playerAnimator.SetBool("IsWalking", false);
 
+        if (playerDying == true)
+        {
+            rb.velocity = Vector2.zero;
+            yield break;
+        }
+
         yield return new WaitForSeconds(duracionRodado);
+
+        if (playerDying == true)
+        {
+            rb.velocity = Vector2.zero;
+            yield break;
+        }
 
         rb.velocity = velocidadOriginal;
         playerAnimator.SetBool("IsRolling", false);
@@ -461,8 +475,6 @@ public class Player : MonoBehaviour
 
     IEnumerator Ataque()
     {
-        Vector3 posicionOriginal = transform.position;
-        Vector3 posicionCamaraInicial = cameraTransform.position;
         atacando = true;
         rb.velocity = new Vector2(0, 0);
 
@@ -477,19 +489,16 @@ public class Player : MonoBehaviour
         playerAnimator.SetBool("Idle", false);
         playerAnimator.SetBool("IsAttacking", true);
 
-        if (miraPantalla == true || miraIzquierda == true || miraDerecha == true)
+        if (golpeado == true)
         {
-            transform.position = new Vector3(transform.position.x, transform.position.y - (0.5194726f), transform.position.z);
-            cameraTransform.position = new Vector3(cameraTransform.position.x, cameraTransform.position.y + (0.5194726f), cameraTransform.position.z);
-            capsuleArriba.enabled = true;
-            capsuleBase.enabled = false;
-        }
-        else if (miraAtras == true)
-        {
-            transform.position = new Vector3(transform.position.x, transform.position.y + (0.4905274f), transform.position.z);
-            cameraTransform.position = new Vector3(cameraTransform.position.x, cameraTransform.position.y - (0.5194726f), cameraTransform.position.z);
-            capsuleAbajo.enabled = true;
-            capsuleBase.enabled = false;
+            playerAnimator.SetBool("IsAttacking", false);
+            atacando = false;
+            stunned = true;
+            
+            yield return new WaitForSeconds(stunnedTime);
+
+            stunned = false;
+            yield break;
         }
 
         yield return new WaitForSeconds(esperaCollider2);
@@ -511,6 +520,23 @@ public class Player : MonoBehaviour
             colliderIzquierda.enabled = true;
         }
 
+        if (golpeado == true)
+        {
+            playerAnimator.SetBool("IsAttacking", false);
+            colliderAbajo.enabled = false;
+            colliderArriba.enabled = false;
+            colliderDerecha.enabled = false;
+            colliderIzquierda.enabled = false;
+
+            atacando = false;
+            stunned = true;
+
+            yield return new WaitForSeconds(stunnedTime);
+
+            stunned = false;
+            yield break;
+        }
+
 
         yield return new WaitForSeconds(duracionAtaque - esperaCollider2);
 
@@ -520,21 +546,6 @@ public class Player : MonoBehaviour
         colliderDerecha.enabled = false;
         colliderIzquierda.enabled = false;
 
-        if (miraPantalla == true || miraIzquierda == true || miraDerecha == true)
-        {
-            cameraTransform.position = new Vector3(cameraTransform.position.x, cameraTransform.position.y - (0.5194726f), cameraTransform.position.z);
-            capsuleArriba.enabled = false;
-            capsuleBase.enabled = true;
-        }
-        
-        if (miraAtras == true)
-        {
-            cameraTransform.position = new Vector3(cameraTransform.position.x, cameraTransform.position.y + (0.5194726f), cameraTransform.position.z);
-            capsuleAbajo.enabled = false;
-            capsuleBase.enabled = true;
-        }
-
-        transform.position = posicionOriginal;
         atacando = false;
     }
 
@@ -553,6 +564,18 @@ public class Player : MonoBehaviour
         playerAnimator.SetBool("Idle", false);
         playerAnimator.SetBool("IsAttacking", false);
         playerAnimator.SetBool("Especial1On", true);
+
+        if (golpeado == true)
+        {
+            atacando = false;
+            playerAnimator.SetBool("Especial1On", false);
+            stunned = true;
+
+            yield return new WaitForSeconds(stunnedTime);
+
+            stunned = false;
+            yield break;
+        }
 
         yield return new WaitForSeconds(esperaCollider);
         
@@ -573,6 +596,22 @@ public class Player : MonoBehaviour
             colliderEspecialIzquierda.enabled = true;
         }
 
+        if (golpeado == true)
+        {
+            atacando = false;
+            playerAnimator.SetBool("Especial1On", false);
+            colliderEspecialFrente.enabled = false;
+            colliderEspecialTrasero.enabled = false;
+            colliderEspecialDerecha.enabled = false;
+            colliderEspecialIzquierda.enabled = false;
+            stunned = true;
+
+            yield return new WaitForSeconds(stunnedTime);
+
+            stunned = false;
+            yield break;
+        }
+
         playerAudioSource.Stop();
         playerAudioSource.clip = clipEspecial;
         playerAudioSource.Play();
@@ -590,7 +629,7 @@ public class Player : MonoBehaviour
 
     IEnumerator Especial2()
     {
-        atacando = true;
+        enEspecial2 = true;
         rb.velocity = new Vector2(0, 0);
 
         playerAudioSource.Stop();
@@ -605,13 +644,19 @@ public class Player : MonoBehaviour
         playerAnimator.SetBool("Especial1On", false);
         playerAnimator.SetBool("Especial2On", true);
 
+        if (golpeado == true)
+        {
+            enEspecial2 = false;
+            playerAnimator.SetBool("Especial2On", false);
+        }
+
         yield return new WaitForSeconds(duracionEspecial2);
 
         heartImage.sprite = corazonEscudo;
         heartImage2.sprite = corazonEscudo;
         heartImage3.sprite = corazonEscudo;
         heartImage4.sprite = corazonEscudo;
-        atacando = false;
+        enEspecial2 = false;
         playerAnimator.SetBool("Especial2On", false);
     }
 
@@ -700,7 +745,7 @@ public class Player : MonoBehaviour
             playerAudioSource.Stop();
             playerAudioSource.clip = clipGolpeado;
             playerAudioSource.Play();
-            SceneManager.LoadScene("YouDead");
+            StartCoroutine(TiempoMuerte());
             return;
         }
     }
@@ -774,7 +819,7 @@ public class Player : MonoBehaviour
             playerAudioSource.Stop();
             playerAudioSource.clip = clipGolpeado;
             playerAudioSource.Play();
-            SceneManager.LoadScene("YouDead");
+            StartCoroutine(TiempoMuerte());
             return;
         }
 
@@ -784,7 +829,7 @@ public class Player : MonoBehaviour
             playerAudioSource.Stop();
             playerAudioSource.clip = clipGolpeado;
             playerAudioSource.Play();
-            SceneManager.LoadScene("YouDead");
+            StartCoroutine(TiempoMuerte());
             return;
         }
     }
@@ -837,7 +882,7 @@ public class Player : MonoBehaviour
 
         if (tiempo <= 0)
         {
-            SceneManager.LoadScene("YouDead");
+            StartCoroutine(TiempoMuerte());
         }
     }
 
@@ -1057,7 +1102,7 @@ public class Player : MonoBehaviour
             transform.position = new Vector3(-1.01f, 12.58f, transform.position.z);
         }
 
-        if (collision.gameObject.tag == "Mimic" && golpeado == false && mimicScript.teSigue == true && mimicScript.atacando == false && atacando == false && rodando == false)
+        if (collision.gameObject.tag == "Mimic" && golpeado == false && mimicScript.teSigue == true && mimicScript.atacando == false && enEspecial2 == false && rodando == false)
         {
             CambiarSpriteVida();
             mimicScript.mimicBody.enabled = false;
@@ -1066,73 +1111,65 @@ public class Player : MonoBehaviour
             if (mimicScript.vaAbajo == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.up * -potenciaGolpe2, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(0, 1);
+                rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y * -potenciaGolpe2);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
 
             }
             else if (mimicScript.vaArriba == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.up * potenciaGolpe2, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(0, 1);
+                rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y * potenciaGolpe2);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
             }
             else if (mimicScript.vaDerecha == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.right * potenciaGolpe2, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(1, 0);
+                rb.velocity = new Vector2(rb.velocity.x * potenciaGolpe2, rb.velocity.y);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
             }
             else if (mimicScript.vaIzquierda == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.right * -potenciaGolpe2, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(1, 0);
+                rb.velocity = new Vector2(rb.velocity.x * -potenciaGolpe2, rb.velocity.y);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
             }
         }
 
-        if(collision.gameObject.tag == "MimicAtaque" && golpeado == false && mimicScript.teSigue == true && atacando == false && rodando == false)
+        if(collision.gameObject.tag == "MimicAtaque" && golpeado == false && mimicScript.teSigue == true && rodando == false)
         {
             CambiarSpriteVida();
 
             if (mimicScript.vaAbajo == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.up * -potenciaGolpe, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(0, 1);
+                rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y * -potenciaGolpe);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
 
             }
             else if (mimicScript.vaArriba == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.up * potenciaGolpe, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(0, 1);
+                rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y * potenciaGolpe);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
             }
             else if (mimicScript.vaDerecha == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.right * potenciaGolpe, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(1, 0);
+                rb.velocity = new Vector2(rb.velocity.x * potenciaGolpe, rb.velocity.y);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
             }
             else if (mimicScript.vaIzquierda == true)
             {
                 golpeado = true;
-                velocidadPrimal = rb.velocity;
-                rb.velocity = Vector2.zero;
-                rb.AddForce(transform.right * -potenciaGolpe, ForceMode2D.Impulse);
+                rb.velocity = new Vector2(1, 0);
+                rb.velocity = new Vector2(rb.velocity.x * -potenciaGolpe, rb.velocity.y);
                 Invoke("ReanudarMovimiento", tiempoGolpeado);
             }
         }
@@ -1205,12 +1242,25 @@ public class Player : MonoBehaviour
         {
             SceneManager.LoadScene("TheEnd");
         }
+
+        if (collision.gameObject.tag == "EscaleraInfinita")
+        {
+            playerTransform.position = new Vector3(40.983f, 208.15f, playerTransform.position.z);
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "MuroFrente" || collision.gameObject.tag == "MuroIzquierda" || collision.gameObject.tag == "MuroTrasero" || collision.gameObject.tag == "MuroDerecha")
+        {
+            rb.velocity = Vector2.zero;
+        }
     }
 
     private void ReanudarMovimiento()
     {
         golpeado = false;
-        rb.velocity = velocidadPrimal;
+        rb.velocity = Vector2.zero;
     }
 
     IEnumerator AbrirCofre()
@@ -1242,6 +1292,7 @@ public class Player : MonoBehaviour
         chestAnimator.SetBool("CofreAbriendose", false);
         chestAnimator.SetBool("CofreAbierto", true);
         puedeCofre = false;
+        abriendoCofre = false;
 
         muñecaV.enabled = true;
     }
@@ -1308,6 +1359,26 @@ public class Player : MonoBehaviour
         yield return new WaitForSeconds(vuelveAreaMimic);
 
         mimicScript.mimicBody.enabled = true;
+    }
+
+    IEnumerator TiempoMuerte()
+    {
+        playerDying = true;
+        rb.velocity = Vector2.zero;
+
+        playerAudioSource.Stop();
+
+        playerAnimator.SetBool("IsRolling", false);
+        playerAnimator.SetBool("IsWalking", false);
+        playerAnimator.SetBool("Idle", false);
+        playerAnimator.SetBool("IsAttacking", false);
+        playerAnimator.SetBool("Especial1On", false);
+        playerAnimator.SetBool("Especial2On", false);
+        playerAnimator.SetBool("IsDying", true);
+
+        yield return new WaitForSeconds(deadTime);
+
+        SceneManager.LoadScene("YouDead");
     }
 
 }

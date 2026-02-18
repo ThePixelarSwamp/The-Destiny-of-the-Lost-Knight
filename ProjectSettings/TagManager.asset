@@ -58,6 +58,7 @@ TagManager:
   - Sala7
   - Sala8
   - Final
+  - EscaleraInfinita
   layers:
   - Default
   - TransparentFX

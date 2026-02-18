@@ -34,7 +34,7 @@ public class Mimic : MonoBehaviour
     public Vector3 direction;
     public float aumentoSpeed = 20.0f;
     public float speedOriginal = 1.0f;
-    public bool puedeAtacar = true;
+    public bool puedeAtacar = false;
     public float cooldownAtaque = 15.0f;
     public bool vaArriba = false;
     public bool vaAbajo = false;
@@ -61,6 +61,8 @@ public class Mimic : MonoBehaviour
     public Mimic scriptMimic1Life;
     public Mimic scriptMimic2Life;
     public Mimic scriptMimic3Life;
+    private bool inicio = true;
+    public float cooldownAtaque2 = 4f;
 
     void Start()
     {
@@ -80,7 +82,7 @@ public class Mimic : MonoBehaviour
         patadaFrente.enabled = false;
         patadaTrasera.enabled = false;
         atacando = false;
-        puedeAtacar = true;
+        puedeAtacar = false;
         playerScript = GameObject.Find("Knight").GetComponent<Player>();
         scriptMimicLife = GameObject.Find("Mimic").GetComponent<Mimic>();
         scriptMimic1Life = GameObject.Find("Mimic(1)").GetComponent<Mimic>();
@@ -119,8 +121,34 @@ public class Mimic : MonoBehaviour
             miAudioSource.Play();
         }
 
-        if (teSigue == true)
+        if (playerScript.playerDying == true && teSigue == true)
         {
+            mimicAnimator.SetBool("IsSpawning", false);
+            mimicAnimator.SetBool("IsWalking", true);
+            mimicAnimator.SetBool("IsHitted", false);
+            mimicAnimator.SetBool("IsAttacking", false);
+
+            if (miAudioSource.clip != clipAnda)
+            {
+                miAudioSource.Stop();
+            }
+            
+            if (!miAudioSource.isPlaying)
+            {
+                miAudioSource.clip = clipAnda;
+                miAudioSource.Play();
+            }
+            
+        }
+
+        if (teSigue == true && playerScript.playerDying == false)
+        {
+            if (inicio == true)
+            {
+                inicio = false;
+                Invoke("CoolDown", cooldownAtaque2);
+            }
+            
             if (!impulsandose && !atacando)
             {
                 mimicAnimator.SetBool("IsSpawning", false);
@@ -268,7 +296,7 @@ public class Mimic : MonoBehaviour
 
     private IEnumerator OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.tag == "Obstaculo" && impulsandose == false && atacando == false && dasheando == false)
+        if (collision.gameObject.tag == "Obstaculo" && impulsandose == false && atacando == false && dasheando == false && mimicGolpeado == false)
         {
             if (Player.miraPantalla == true)
             {
@@ -297,7 +325,7 @@ public class Mimic : MonoBehaviour
             dash = Vector3.zero;
         }
         
-        if (collision.gameObject.tag == "Player_Sword" && teSigue == true)
+        if (collision.gameObject.tag == "Player_Sword" && teSigue == true && atacando == false)
         {
             mimicAnimator.SetBool("IsHitted", true);
             mimicAnimator.SetBool("IsWalking", false);
